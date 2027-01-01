@@ -1,5 +1,11 @@
 - platform: pulse_counter
-  pin: GPIO4
+  # The reed contact only pulls the pin to ground. The old ESP32 driver enabled
+  # the pull-up by itself, the current one does not.
+  pin:
+    number: GPIO4
+    mode:
+      input: true
+      pullup: true
   update_interval: 1s
   filters:
       - lambda: |-
@@ -12,3 +18,6 @@
   internal: true
   name: "Wind Speed"
   id: wind
+  on_value:
+    - lambda: |-
+        if (x > id(wind_gust)) id(wind_gust) = x;

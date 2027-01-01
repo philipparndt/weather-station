@@ -14,3 +14,5 @@
             retain: True
             payload: |-
               root["wind"] = round(id(wind).state * 10) / 10;
+              root["gust"] = round(std::max(id(wind_gust), id(wind).state) * 10) / 10;
+              id(wind_gust) = 0;

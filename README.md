@@ -17,4 +17,7 @@ Features:
 
 # Messages
 
-// TBD
+`garden/weather/wind`, every 5 s:
+
+- `wind`: km/h, the last 1 s sample
+- `gust`: km/h, the highest 1 s sample since the previous message

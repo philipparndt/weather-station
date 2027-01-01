@@ -10,21 +10,28 @@ substitutions:
 
 esphome:
   name: ${device_name}
-  platform: ESP32
+
+esp32:
   board: esp32-poe-iso
-  includes:
-    - eth/eth-address.h
-    - deye_uart_read_line_sensor.h
+  framework:
+    type: esp-idf
 
 globals:
   - id: current_screen
     type: int
     restore_value: no
     initial_value: '0'
+  # Highest 1 s wind value since the last publish
+  - id: wind_gust
+    type: float
+    restore_value: no
+    initial_value: '0'
 
 external_components:
-  - source: github://uriyacovy/ESPHome_nuki_lock
-  - source: github://mill1000/esphome-status-text-sensor
+  - source:
+      type: local
+      path: components
+  - source: github://mill1000/esphome-status-text-sensor@f3e94968255c6390fc7bb66197ed46ae3ccbfd6f
 
 packages:
   mqtt:     !include config/mqtt.yaml
@@ -39,9 +46,8 @@ logger:
   #level: DEBUG
   #level: VERBOSE
 
-# Enable Home Assistant API
-api:
-  password: "1234"
+# No `api:` on purpose: there is no Home Assistant here, and the API reboots the
+# device every 15 minutes while nobody is connected. MQTT has its own watchdog.
 
 ota:
   platform: "esphome"
@@ -102,13 +108,10 @@ text_sensor:
     id: appver
     internal: true
 
-  - platform: custom
-    lambda: |-
-      auto my_custom_sensor = new DeyeUartReadLineSensor(id(uart_bus));
-      App.register_component(my_custom_sensor);
-      return {my_custom_sensor};
-    text_sensors:
-      id: "energy_sensor"
+  - platform: uart_line
+    uart_id: uart_bus
+    id: energy_sensor
+    internal: true
 
   - platform: status
     name: Status
