@@ -51,7 +51,7 @@ logger:
 
 ota:
   platform: "esphome"
-  password: "1234"
+  password: !secret ota_password
 
 web_server:
   port: 80
